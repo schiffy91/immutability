@@ -1,6 +1,5 @@
-import Library.FileSystem;
-import Library.Platform;
-import Library.Vector;
+import Library.System.FileSystem;
+import Library.System.Platform;
 import ./ImmutabilityFs.btrc;
 import ./ImmutabilityPaths.btrc;
 import ./ImmutabilityRun.btrc;
@@ -67,7 +66,7 @@ class ImmutabilityMaterializer {
 
     public void materialize(Vector<ImmutabilityPlan> plans, string persistRoot) {
         for plan in plans {
-            if (plan.kind.equals("dir")) {
+            if (plan.kind == "dir") {
                 self.materializeDirectory(plan.spec, self.dirStore(persistRoot, plan.spec));
             } else {
                 self.materializeFile(plan.spec, self.fileStore(persistRoot, plan.spec));

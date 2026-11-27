@@ -1,6 +1,5 @@
-import Library.FileSystem;
-import Library.Process;
-import Library.Vector;
+import Library.System.FileSystem;
+import Library.System.Process;
 import ./ImmutabilityBtrfs.btrc;
 import ./ImmutabilityConstants.btrc;
 import ./ImmutabilityFs.btrc;
@@ -78,8 +77,8 @@ class ImmutabilityMounts {
     }
 
     public bool persistAsDirectory(ImmutabilitySpec spec) {
-        if (spec.kind.equals("dir")) { return true; }
-        if (spec.kind.equals("file")) { return false; }
+        if (spec.kind == "dir") { return true; }
+        if (spec.kind == "file") { return false; }
         return FileSystem.isDir(spec.absPath);
     }
 
@@ -115,7 +114,7 @@ class ImmutabilityMounts {
             var stores = PathTools.join(persistRoot, ImmutabilityConstants.dirs());
             Vector<string> known = [];
             if (!self.run.dryRun) { known = self.fs.childSubvolumes(self.run.path(stores)); }  /* one listing, not a question for each store */
-            self.run.log(f"{known.len} stores listed");
+            self.run.log(f"{known.length} stores listed");
             Vector<string> table = [];
             Vector<string> targets = [];
             var points = self.fs.mountPoints();  /* nothing in this loop mounts at a target */

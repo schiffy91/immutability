@@ -1,9 +1,8 @@
-import Library.CLI;
-import Library.Console;
-import Library.FileSystem;
-import Library.Platform;
-import Library.Strings;
-import Library.Vector;
+import Library.System.CLI;
+import Library.System.Terminal.Console;
+import Library.System.FileSystem;
+import Library.System.Platform;
+import Library.Core.Text.Strings;
 import ./lib/Log.btrc;
 import ./lib/ImmutabilityBtrfs.btrc;
 import ./lib/ImmutabilityConfig.btrc;
@@ -67,18 +66,18 @@ class Immutability {
 
     class bool envDryRun() {
         var value = Environment.get("IMMUTABILITY_DRY_RUN", "");
-        return value.equals("1") || value.equals("true") || value.equals("yes") || value.equals("on");
+        return value == "1" || value == "true" || value == "yes" || value == "on";
     }
 
     public Vector<ImmutabilitySpec> specsForVolume(string volume) {
         Vector<ImmutabilitySpec> result = [];
         for spec in self.specs {
-            if (spec.volume.equals(volume)) { result.push(spec); }
+            if (spec.volume == volume) { result.push(spec); }
         }
         return result;
     }
 
-    public bool emptyBase() { return self.base.equals(ImmutabilityConstants.empty()); }
+    public bool emptyBase() { return self.base == ImmutabilityConstants.empty(); }
 
     public void requireLiveAndClean(string live, string clean) {
         if (!clean.isEmpty() && (!self.fs.exists(clean) || !self.fs.isSubvolume(clean) || !self.fs.isReadonly(clean))) {
@@ -152,9 +151,9 @@ class Immutability {
         var stores = self.run.path(PathTools.join(self.persistRoot, ImmutabilityConstants.dirs()));
         Vector<string> known = [];
         if (!self.run.dryRun) { known = self.fs.childSubvolumes(stores); }  /* one listing, not a question for each store */
-        self.run.log(f"{known.len} stores listed");
+        self.run.log(f"{known.length} stores listed");
         for plan in plans {
-            if (!plan.kind.equals("dir")) { continue; }
+            if (plan.kind != "dir") { continue; }
             var store = self.run.path(plan.store);
             if (known.contains(store)) { continue; }
             if (!self.fs.exists(store)) {
@@ -172,7 +171,7 @@ class Immutability {
         Vector<string> fromLive = [];
         Vector<string> fromClean = [];
         for plan in plans {
-            if (!plan.kind.equals("file")) { continue; }
+            if (plan.kind != "file") { continue; }
             var source = self.fs.sourcePath(live, clean, plan.spec.relativePath);
             if (source.isEmpty()) {
                 self.run.removePath(self.run.path(plan.store));
@@ -203,7 +202,7 @@ class Immutability {
         for plan in plans {
             var target = PathTools.join(next, plan.spec.relativePath);
             self.run.removePath(target);
-            if (plan.kind.equals("dir")) {
+            if (plan.kind == "dir") {
                 if (self.emptyBase()) {
                     self.run.mkdirpFollowing(next, plan.spec.relativePath, live);  /* nothing to inherit from: take the last root's owners */
                 } else {
@@ -223,7 +222,7 @@ class Immutability {
         var staging = PathTools.join(next, ".immutability-staging");
         self.run.removePath(staging);
         self.fs.copyInto(stores, staging);  /* one copy for all the files, each then moved to its place */
-        for (int index = 0; index < stores.len; index++) {
+        for (int index = 0; index < stores.length; index++) {
             self.run.mkdirp(PathTools.dirname(targets.get(index)));
             self.run.renamePath(PathTools.join(staging, PathTools.basename(stores.get(index))), targets.get(index));
         }
@@ -243,7 +242,7 @@ class Immutability {
 
     public bool modeIn(Vector<string> modes) {
         for mode in modes {
-            if (self.mode.equals(mode)) { return true; }
+            if (self.mode == mode) { return true; }
         }
         return false;
     }
@@ -256,7 +255,7 @@ class Immutability {
     }
 
     public bool prepareMode() {
-        return self.resetMode() || self.mode.equals(ImmutabilityConstants.prepareOnly());
+        return self.resetMode() || self.mode == ImmutabilityConstants.prepareOnly();
     }
 
     public string logPath() {
@@ -283,15 +282,15 @@ class Immutability {
             self.resetVolume(volume);
             return;
         }
-        if (self.mode.equals(ImmutabilityConstants.prepareOnly())) {
+        if (self.mode == ImmutabilityConstants.prepareOnly()) {
             self.prepareVolume(volume);
             return;
         }
-        if (self.mode.equals(ImmutabilityConstants.publishPrepared())) {
+        if (self.mode == ImmutabilityConstants.publishPrepared()) {
             self.publishPreparedVolume(volume);
             return;
         }
-        if (self.mode.equals(ImmutabilityConstants.snapshotOnly())) {
+        if (self.mode == ImmutabilityConstants.snapshotOnly()) {
             self.slots.rotate(volume.name, self.run.path(volume.name), self.snapshotsSubvolume, self.keepGenerations);
             return;
         }
@@ -303,11 +302,11 @@ class Immutability {
             self.slots.restoreGeneration(volume, 2, self.snapshotsSubvolume);
             return;
         }
-        if (self.mode.equals(ImmutabilityConstants.restoreC())) {
+        if (self.mode == ImmutabilityConstants.restoreC()) {
             self.slots.restoreGeneration(volume, 3, self.snapshotsSubvolume);
             return;
         }
-        if (self.mode.equals(ImmutabilityConstants.restoreGeneration())) {
+        if (self.mode == ImmutabilityConstants.restoreGeneration()) {
             self.slots.restoreGeneration(volume, self.restoreGeneration, self.snapshotsSubvolume);
             return;
         }
@@ -320,7 +319,7 @@ class Immutability {
         var dryRun = self.run.dryRun ? "true" : "false";
         var subvolumes = names.join(" ");
         self.run.log(f"Mode={self.mode} dry_run={dryRun} device={self.device} subvolumes={subvolumes}");
-        if (self.mode.equals(ImmutabilityConstants.disabled())) {
+        if (self.mode == ImmutabilityConstants.disabled()) {
             self.run.log("Immutability disabled; skipping");
             return;
         }
@@ -332,7 +331,7 @@ class Immutability {
         try {
             self.run.enableFileLog(self.logPath());
             self.run.log(f"{self.fs.deletedRoots()} deleted roots wait for the kernel");  /* what the last boots left it to clean up */
-            if (!self.mode.equals(ImmutabilityConstants.publishPrepared())) {
+            if (self.mode != ImmutabilityConstants.publishPrepared()) {
                 self.orphans.ensureNamespaces(self.persistRoot);
             }
             if (self.prepareMode()) {
@@ -430,18 +429,18 @@ class Immutability {
     class int fromSettings(CLICommandLine parsed, string command, bool dryRun, bool assumeMounted) {
         var settings = Settings(parsed.option("--settings", Settings.defaultPath()));
         var refresh = parsed.flag("--refresh-clean");
-        if (refresh && settings.base.equals(ImmutabilityConstants.empty())) {
+        if (refresh && settings.base == ImmutabilityConstants.empty()) {
             Log.fatal("the base is empty: resets start from nothing, so there is no CLEAN snapshot to refresh");
         }
         var immutability = Immutability(dryRun, assumeMounted);
         immutability.keepGenerations = settings.keepGenerations;
         immutability.restoreGeneration = settings.restoreGeneration;
         immutability.base = settings.base;
-        var mode = command.equals("materialize") ? ImmutabilityConstants.disabled() : ImmutabilityConstants.prepareOnly();
+        var mode = command == "materialize" ? ImmutabilityConstants.disabled() : ImmutabilityConstants.prepareOnly();
         immutability.configure(settings.device, settings.snapshotsSubvolume, settings.cleanName, mode, settings.persistRoot, settings.specFile, settings.volumes);
-        if (command.equals("plan")) {
+        if (command == "plan") {
             immutability.printPlan();
-        } else if (command.equals("prepare")) {
+        } else if (command == "prepare") {
             immutability.runAll();
         } else {
             immutability.materializePersist();
@@ -478,7 +477,7 @@ class Immutability {
     // `snapshots create` takes a volume's CLEAN snapshot. An installer names everything itself and gives the
     // root it installed into; on a running machine the settings say it all.
     class int snapshots(CLICommandLine parsed, string base) {
-        if (!parsed.operand(1).equals("create")) {
+        if (parsed.operand(1) != "create") {
             Console.error("Usage: immutability snapshots create [--root <dir> --base clean|empty --snapshots-mount <path> --clean-name <name> name=mount ...]");
             return 1;
         }
@@ -506,15 +505,15 @@ class Immutability {
             if (keepGenerations < 0) { Log.fatal("--keep-generations must be >= 0"); }
             if (restoreGeneration < 1) { Log.fatal("--restore-generation must be >= 1"); }
             var base = parsed.option("--base", ImmutabilityConstants.clean());
-            if (!base.equals(ImmutabilityConstants.clean()) && !base.equals(ImmutabilityConstants.empty())) { Log.fatal("--base must be clean or empty"); }
+            if (base != ImmutabilityConstants.clean() && base != ImmutabilityConstants.empty()) { Log.fatal("--base must be clean or empty"); }
             var command = parsed.operand(0);
-            if (command.equals("diff")) { return Immutability.diff(parsed); }
-            if (command.equals("snapshots")) { return Immutability.snapshots(parsed, base); }
-            if (command.equals("gc")) { return Immutability.gc(parsed, dryRun, assumeMounted); }
-            if (parsed.operandCount() == 1 && (command.equals("plan") || command.equals("prepare") || command.equals("materialize"))) {
+            if (command == "diff") { return Immutability.diff(parsed); }
+            if (command == "snapshots") { return Immutability.snapshots(parsed, base); }
+            if (command == "gc") { return Immutability.gc(parsed, dryRun, assumeMounted); }
+            if (parsed.operandCount() == 1 && (command == "plan" || command == "prepare" || command == "materialize")) {
                 return Immutability.fromSettings(parsed, command, dryRun, assumeMounted);
             }
-            if (parsed.operand(0).equals("mount")) {
+            if (parsed.operand(0) == "mount") {
                 if (parsed.operandCount() < 4) {
                     Console.error("Usage: immutability [--dry-run] mount <device> <persist_root> <spec_file>");
                     return 1;
@@ -524,7 +523,7 @@ class Immutability {
                 mounter.mountPersist();
                 return 0;
             }
-            if (parsed.operand(0).equals("materialize")) {
+            if (parsed.operand(0) == "materialize") {
                 if (parsed.operandCount() < 6) {
                     Console.error("Usage: immutability [--dry-run] [--assume-mounted] materialize <device> <snapshots> <clean> <persist_root> <spec_file> [name=mount ...]");
                     return 1;
@@ -549,7 +548,7 @@ class Immutability {
                 materializer.materializePersist();
                 return 0;
             }
-            if (parsed.operand(0).equals("plan") || parsed.operand(0).equals("prepare")) {
+            if (parsed.operand(0) == "plan" || parsed.operand(0) == "prepare") {
                 if (parsed.operandCount() < 6) {
                     Console.error("Usage: immutability [--dry-run] [--assume-mounted] <plan|prepare> <device> <snapshots> <clean> <persist_root> <spec_file> [name=mount ...]");
                     return 1;
@@ -571,7 +570,7 @@ class Immutability {
                     parsed.operand(5),
                     volumeArgs
                 );
-                if (parsed.operand(0).equals("plan")) {
+                if (parsed.operand(0) == "plan") {
                     immutability.printPlan();
                 } else {
                     immutability.runAll();

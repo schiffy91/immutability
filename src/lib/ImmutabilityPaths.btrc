@@ -1,6 +1,5 @@
-import Library.FileSystem;
-import Library.Bytes;
-import Library.Strings;
+import Library.System.FileSystem;
+import Library.Core.Text.Strings;
 import ./Log.btrc;
 import ./ImmutabilityConstants.btrc;
 import ./Types.btrc;
@@ -9,7 +8,7 @@ class ImmutabilityPaths {
     class string trimSlashes(string raw) {
         var value = raw.trim();
         var start = 0;
-        var end = value.len();
+        var end = value.length;
         while (start < end && value[start] == '/') { start++; }
         while (end > start && value[end - 1] == '/') { end--; }
         return value.substring(start, end - start);
@@ -17,7 +16,7 @@ class ImmutabilityPaths {
 
     class string trimTrailingSlashes(string raw) {
         var value = raw.trim();
-        var end = value.len();
+        var end = value.length;
         while (end > 1 && value[end - 1] == '/') { end--; }
         return value.substring(0, end);
     }
@@ -25,7 +24,7 @@ class ImmutabilityPaths {
     class bool validRel(string path) {
         if (path.isEmpty()) { return false; }
         for part in Strings.split(path, "/") {
-            if (part.isEmpty() || part.equals(".") || part.equals("..")) { return false; }
+            if (part.isEmpty() || part == "." || part == "..") { return false; }
         }
         return true;
     }
@@ -40,12 +39,12 @@ class ImmutabilityPaths {
 
     class string normMount(string raw) {
         var value = raw.trim();
-        if (value.isEmpty() || value.equals("/")) { return "/"; }
+        if (value.isEmpty() || value == "/") { return "/"; }
         value = ImmutabilityPaths.trimTrailingSlashes(value);
         if (!value.startsWith("/")) {
             Log.fatal(f"bad mount: {raw}");
         }
-        var rel = value.substring(1, value.len() - 1);
+        var rel = value.substring(1, value.length - 1);
         if (!ImmutabilityPaths.validRel(rel)) {
             Log.fatal(f"bad mount: {raw}");
         }
@@ -54,12 +53,12 @@ class ImmutabilityPaths {
 
     class ImmutabilityAbsPath normAbs(string raw) {
         var value = raw.trim();
-        var slash = value.len() > 1 && value.endsWith("/");
+        var slash = value.length > 1 && value.endsWith("/");
         value = ImmutabilityPaths.trimTrailingSlashes(value);
-        if (!value.startsWith("/") || value.equals("/")) {
+        if (!value.startsWith("/") || value == "/") {
             Log.fatal(f"bad keep path: {raw}");
         }
-        var rel = value.substring(1, value.len() - 1);
+        var rel = value.substring(1, value.length - 1);
         if (!ImmutabilityPaths.validRel(rel)) {
             Log.fatal(f"bad keep path: {raw}");
         }
@@ -67,21 +66,21 @@ class ImmutabilityPaths {
     }
 
     class string relToMount(string absPath, string mountPoint) {
-        if (mountPoint.equals("/")) {
-            return absPath.substring(1, absPath.len() - 1);
+        if (mountPoint == "/") {
+            return absPath.substring(1, absPath.length - 1);
         }
         var prefix = f"{mountPoint}/";
         if (!absPath.startsWith(prefix)) {
             Log.fatal(f"{absPath} not under {mountPoint}");
         }
-        return absPath.substring(prefix.len(), absPath.len() - prefix.len());
+        return absPath.substring(prefix.length, absPath.length - prefix.length);
     }
 
     class string kind(string raw) {
         var value = raw.trim();
-        if (value.equals("auto")) { return "auto"; }
-        if (value.equals("directory") || value.equals("dir")) { return "dir"; }
-        if (value.equals("file")) { return "file"; }
+        if (value == "auto") { return "auto"; }
+        if (value == "directory" || value == "dir") { return "dir"; }
+        if (value == "file") { return "file"; }
         Log.fatal(f"bad kind: {raw}");
         return "auto";
     }
@@ -109,9 +108,9 @@ class ImmutabilityPaths {
     }
 
     class string key(string absPath) {
-        var rel = absPath.substring(1, absPath.len() - 1);
+        var rel = absPath.substring(1, absPath.length - 1);
         var result = "";
-        for index in range(rel.len()) {
+        for index in range(rel.length) {
             char current = rel[index];
             if (current == '/') {
                 result += "!";
@@ -140,15 +139,15 @@ class ImmutabilityPaths {
     class string pathFromKey(string key) {
         var result = "/";
         var index = 0;
-        while (index < key.len()) {
+        while (index < key.length) {
             var current = key.substring(index, 1);
-            if (current.equals("!")) {
+            if (current == "!") {
                 result += "/";
                 index++;
                 continue;
             }
-            if (current.equals("%")) {
-                if (index + 3 > key.len()) {
+            if (current == "%") {
+                if (index + 3 > key.length) {
                     Log.fatal(f"bad persist key: {key}");
                 }
                 var high = ImmutabilityPaths.keyHexValue(key[index + 1]);

@@ -1,6 +1,5 @@
-import Library.FileSystem;
-import Library.Strings;
-import Library.Vector;
+import Library.System.FileSystem;
+import Library.Core.Text.Strings;
 import ./ImmutabilityFs.btrc;
 import ./ImmutabilityPaths.btrc;
 import ./Types.btrc;
@@ -18,13 +17,13 @@ class ImmutabilityPlanner {
         var leftDepth = Strings.count(left.relativePath, "/");
         var rightDepth = Strings.count(right.relativePath, "/");
         if (leftDepth != rightDepth) { return leftDepth - rightDepth; }
-        if (left.relativePath.len() != right.relativePath.len()) { return left.relativePath.len() - right.relativePath.len(); }
+        if (left.relativePath.length != right.relativePath.length) { return left.relativePath.length - right.relativePath.length; }
         return Strings.compare(left.relativePath, right.relativePath);
     }
 
     public void pushSpecSorted(Vector<ImmutabilitySpec> specs, ImmutabilitySpec spec) {
         var index = 0;
-        while (index < specs.len && self.compareSpecs(specs.get(index), spec) <= 0) {
+        while (index < specs.length && self.compareSpecs(specs.get(index), spec) <= 0) {
             index++;
         }
         specs.insert(index, spec);
@@ -47,10 +46,10 @@ class ImmutabilityPlanner {
 
     public bool planAlreadyCovers(Vector<ImmutabilityPlan> plans, ImmutabilitySpec spec) {
         for plan in plans {
-            if (plan.spec.volume.equals(spec.volume) && plan.spec.relativePath.equals(spec.relativePath)) {
+            if (plan.spec.volume == spec.volume && plan.spec.relativePath == spec.relativePath) {
                 return true;
             }
-            if (plan.spec.volume.equals(spec.volume) && plan.kind.equals("dir") && ImmutabilityPaths.ancestor(plan.spec.relativePath, spec.relativePath)) {
+            if (plan.spec.volume == spec.volume && plan.kind == "dir" && ImmutabilityPaths.ancestor(plan.spec.relativePath, spec.relativePath)) {
                 return true;
             }
         }
@@ -62,11 +61,11 @@ class ImmutabilityPlanner {
         var ordered = self.sortedSpecs(specs);
         for spec in ordered {
             var kind = spec.kind;
-            if (kind.equals("auto")) {
+            if (kind == "auto") {
                 kind = self.resolveKind(live, clean, spec);
             }
             if (self.planAlreadyCovers(plans, spec)) { continue; }
-            var store = kind.equals("dir")
+            var store = kind == "dir"
                 ? ImmutabilityPaths.dirStore(persistRoot, spec.absPath)
                 : ImmutabilityPaths.fileStore(persistRoot, spec.absPath);
             plans.push(ImmutabilityPlan(spec, kind, store));

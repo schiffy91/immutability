@@ -1,5 +1,5 @@
-import Library.FileSystem;
-import Library.Process;
+import Library.System.FileSystem;
+import Library.System.Process;
 import Library.Testing;
 import ../../src/lib/ImmutabilityRun.btrc;
 

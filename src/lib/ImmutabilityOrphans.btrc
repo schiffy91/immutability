@@ -1,7 +1,5 @@
-import Library.DateTime;
-import Library.FileSystem;
-import Library.Strings;
-import Library.Vector;
+import Library.System.FileSystem;
+import Library.Core.Text.Strings;
 import ./ImmutabilityConstants.btrc;
 import ./ImmutabilityFs.btrc;
 import ./ImmutabilityPaths.btrc;
@@ -43,7 +41,7 @@ class ImmutabilityOrphans {
     public Vector<string> expectedKeys(Vector<ImmutabilityPlan> plans, string kind) {
         Vector<string> keys = [];
         for plan in plans {
-            if (plan.kind.equals(kind)) {
+            if (plan.kind == kind) {
                 keys.push(ImmutabilityPaths.key(plan.spec.absPath));
             }
         }
@@ -55,7 +53,7 @@ class ImmutabilityOrphans {
         var orphansPath = self.run.path(PathTools.join(persistRoot, ImmutabilityConstants.orphans()));
         var children = self.fs.childSubvolumes(dirsPath);
         for child in children {
-            if (!PathTools.dirname(child).equals(dirsPath)) { continue; }
+            if (PathTools.dirname(child) != dirsPath) { continue; }
             var key = PathTools.basename(child);
             if (!expectedKeys.contains(key)) {
                 var trashPath = PathTools.join(orphansPath, f"{key}-{stamp}");
@@ -70,8 +68,8 @@ class ImmutabilityOrphans {
         if (!FileSystem.isDir(filesPath)) { return; }
         var trashRoot = PathTools.join(PathTools.join(filesPath, ImmutabilityConstants.orphans()), stamp);
         for key in FileSystem.listDir(filesPath) {
-            if (key.equals(".") || key.equals("..")) { continue; }
-            if (key.equals(ImmutabilityConstants.orphans())) { continue; }
+            if (key == "." || key == "..") { continue; }
+            if (key == ImmutabilityConstants.orphans()) { continue; }
             if (expectedKeys.contains(key)) { continue; }
             var source = PathTools.join(filesPath, key);
             if (!self.fs.exists(source)) { continue; }

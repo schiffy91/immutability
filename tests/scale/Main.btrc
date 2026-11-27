@@ -1,7 +1,6 @@
-import Library.CLI;
-import Library.FileSystem;
-import Library.JSON;
-import Library.Process;
+import Library.System.CLI;
+import Library.System.FileSystem;
+import Library.System.Process;
 import testkit.Lab;
 
 // A machine with as many persisted paths as the real ones have: folders named by their slash, files, and

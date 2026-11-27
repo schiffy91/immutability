@@ -1,7 +1,6 @@
-import Library.FileSystem;
-import Library.Process;
-import Library.Strings;
-import Library.Vector;
+import Library.System.FileSystem;
+import Library.System.Process;
+import Library.Core.Text.Strings;
 import ./ImmutabilityBtrfs.btrc;
 import ./ImmutabilityPaths.btrc;
 import ./ImmutabilityRun.btrc;
@@ -38,7 +37,7 @@ class ImmutabilityFs {
         Vector<string> points = [];
         for line in Strings.split(FileSystem.readText("/proc/self/mountinfo"), "\n") {
             var fields = Strings.split(line, " ");
-            if (fields.len > 4) { points.push(fields.get(4)); }
+            if (fields.length > 4) { points.push(fields.get(4)); }
         }
         return points;
     }
@@ -57,13 +56,13 @@ class ImmutabilityFs {
         var leftDepth = Strings.count(left, "/");
         var rightDepth = Strings.count(right, "/");
         if (leftDepth != rightDepth) { return rightDepth - leftDepth; }
-        if (left.len() != right.len()) { return right.len() - left.len(); }
+        if (left.length != right.length) { return right.length - left.length; }
         return Strings.compare(left, right);
     }
 
     public void pushChildSorted(Vector<string> paths, string path) {
         var index = 0;
-        while (index < paths.len && self.compareDeepestFirst(paths.get(index), path) <= 0) {
+        while (index < paths.length && self.compareDeepestFirst(paths.get(index), path) <= 0) {
             index++;
         }
         paths.insert(index, path);
@@ -89,7 +88,7 @@ class ImmutabilityFs {
         for line in Strings.split(listed.stdout(), "\n") {
             var marker = Strings.find(line, " path ", 0);
             if (marker < 0) { continue; }
-            var child = line.substring(marker + 6, line.len() - (marker + 6)).trim();
+            var child = line.substring(marker + 6, line.length - (marker + 6)).trim();
             var childPath = self.run.path(child);
             if (ImmutabilityPaths.ancestor(path, childPath)) {
                 self.pushChildSorted(result, childPath);

@@ -1,4 +1,4 @@
-import Library.Console;
+import Library.System.Terminal.Console;
 
 class Log {
     class void info(string message) {

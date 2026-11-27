@@ -1,6 +1,6 @@
-import Library.FileSystem;
-import Library.Process;
-import Library.Strings;
+import Library.System.FileSystem;
+import Library.System.Process;
+import Library.Core.Text.Strings;
 import ./ImmutabilityConstants.btrc;
 import ./ImmutabilityFs.btrc;
 import ./ImmutabilityRun.btrc;
@@ -27,10 +27,10 @@ class ImmutabilitySlots {
         if (!FileSystem.isDir(root)) { return; }
         var children = self.fs.childSubvolumes(root);
         for child in children {
-            if (!PathTools.dirname(child).equals(root)) { continue; }
+            if (PathTools.dirname(child) != root) { continue; }
             var name = PathTools.basename(child);
             if (!name.startsWith("generation-")) { continue; }
-            var value = name.substring(11, name.len() - 11);
+            var value = name.substring(11, name.length - 11);
             if (!value.isDigit()) { continue; }
             if (Strings.toInt(value) > generations) {
                 self.fs.deleteSubvolume(child);
@@ -57,7 +57,7 @@ class ImmutabilitySlots {
 
     public void publish(ImmutabilityVolume volume, string live, string next) {
         if (!self.fs.exists(next)) { return; }
-        if (!self.run.dryRun && !volume.mountPoint.equals("/") && self.fs.mounted(volume.mountPoint)) {
+        if (!self.run.dryRun && volume.mountPoint != "/" && self.fs.mounted(volume.mountPoint)) {
             self.run.log(f"WRN {volume.mountPoint} mounted; leaving NEXT for boot");
             return;
         }

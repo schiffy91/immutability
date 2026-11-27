@@ -33,10 +33,12 @@ With the Python reference compiler of the new btrc tree (btrc `a299d644c`, on ma
 
 The link plan for `src/Immutability.btrc` lists no native source, library or pkg-config entry, so the one-file `$CC` build in `nix/package.nix` still fits the new stdlib.
 
+For the Linux target the same compiler ran with `--target linux-aarch64` against a scratch sysroot: symlinks to the glibc, kernel-header and libX11 store paths this Mac already holds, with cflags-only pkg-config stand-ins. That type-checks and lowers the Linux providers of the stdlib and reads the real native headers. It compiles and links nothing. All six entries transpile for Linux with no diagnostics.
+
 ## What was not checked
 
 - The program runs in a Linux initrd against btrfs. The macOS build and unit runs above exercise the path, ownership and leftover logic, not a reset. `vm-reset-clean`, `vm-reset-empty` and `vm-scale` need KVM and the new btrc as the flake input.
-- The Linux C build was not made. Nothing in the sources is conditional on the target, but the stdlib's Linux providers were not compiled here.
+- The Linux C build was not made: the C emitted for Linux was not compiled or linked.
 
 ## Remaining steps
 

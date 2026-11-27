@@ -166,12 +166,12 @@ class DiffScanner {
 
     public bool matchesPattern(string path, string pattern) {
         if (pattern.isEmpty()) { return true; }
-        return Pattern.matches(pattern.toLower(), path.toLower());
+        return Glob.matches(pattern.toLower(), path.toLower());
     }
 
     public bool ignored(string path, Vector<string> patterns) {
         for pattern in patterns {
-            if (Pattern.matches(pattern, path)) { return true; }
+            if (Glob.matches(pattern, path)) { return true; }
         }
         return false;
     }
@@ -259,7 +259,7 @@ class DiffScanner {
     public Vector<string> previousCache(string cachePath) {
         Vector<string> result = [];
         if (!FileSystem.exists(cachePath)) { return result; }
-        var data = JSONValue.parse(Path.readAll(cachePath));
+        var data = Path.readJSON(cachePath);
         for key in data.keys() {
             result.push(key);
         }

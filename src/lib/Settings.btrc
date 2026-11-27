@@ -34,7 +34,7 @@ class Settings {
         var root = JSONValue.parse("{}");
         if (!path.isEmpty()) {
             if (!FileSystem.isFile(path)) { Log.fatal(f"No settings at {path}: this machine's configuration does not enable immutability or persistence"); }
-            root = JSONValue.parse(Path.readAll(path));
+            root = Path.readJSON(path);
         }
         if (!root.isObject()) { Log.fatal(f"{path} is not a JSON object"); }
         self.device = self.text(root, "device", "");

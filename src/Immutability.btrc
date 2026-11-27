@@ -607,7 +607,7 @@ class Immutability {
     }
 }
 
-int main(int argc, char** argv) {
-    var args = CLIArgs(argc, argv);
+int main(Vector<string> given) {
+    var args = CLIArgs.from(given);
     return Immutability.cli(args);
 }

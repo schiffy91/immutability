@@ -98,9 +98,9 @@ class ScaleScenario {
     }
 }
 
-int main(int argc, char** argv) {
+int main(Vector<string> given) {
     try {
-        var lab = Lab(CLIArgs(argc, argv).require(0, "Supply VM descriptor"));
+        var lab = Lab(CLIArgs.from(given).require(0, "Supply VM descriptor"));
         var settings = lab.settings();
         lab.startAll();
         var scenario = ScaleScenario(lab.guest("machine"), settings);

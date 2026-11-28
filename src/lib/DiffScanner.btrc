@@ -3,7 +3,6 @@ import Library.System.FileSystem;
 import Library.Core.Text.Glob;
 import Library.System.Platform;
 import Library.System.Process;
-import Library.Core.Text.Strings;
 import ./Log.btrc;
 import ./SnapshotManager.btrc;
 import ./Settings.btrc;

@@ -6,7 +6,7 @@ Nineteen of the 23 `.btrc` sources went through btrc's migration codemod (`pytho
 
 Codemod:
 
-- Imports moved: `Library.FileSystem`, `Library.Process`, `Library.Platform`, `Library.Console` and `Library.CLI` now live under `Library.System.*`; `Library.Strings` and `Library.Pattern` under `Library.Core.Text.*`; `Library.TOML` under `Library.Core.Data`. Imports of prelude modules (`Vector`, `Map`, `Bytes`, `JSON`, `DateTime`, `Timer`) are gone.
+- Imports moved: `Library.FileSystem`, `Library.Process`, `Library.Platform`, `Library.Console` and `Library.CLI` now live under `Library.System.*`; `Library.Pattern` under `Library.Core.Text.*`; `Library.TOML` under `Library.Core.Data`. Imports of prelude modules (`Vector`, `Map`, `Bytes`, `JSON`, `DateTime`, `Timer`, and `Strings` since the improved codemod of btrc `8525f5920`) are gone.
 - `.len`, `.len()` and `.length()` are now the `.length` property.
 - `a.equals(b)` is now `a == b`, and `new Vector<T>()` is `[]`.
 
@@ -20,7 +20,7 @@ By hand:
 
 ## What was checked
 
-With the Python reference compiler of the new btrc tree (btrc `a299d644c`, on macOS aarch64), and btrc's testkit linked at `tests/testkit`:
+With the Python reference compiler of the new btrc tree (btrc `8525f5920`: main plus the stdlib and codemod fix pass, on macOS aarch64), and btrc's testkit linked at `tests/testkit`. The first pass used `a299d644c` and had the same results; the fix pass needs no change to these sources:
 
 | Entry | Transpile | Further |
 | --- | --- | --- |
